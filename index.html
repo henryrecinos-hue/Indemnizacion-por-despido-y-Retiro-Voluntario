@@ -143,6 +143,7 @@ aside{position:sticky;top:80px}
    </div>
    <div class="row" style="margin-top:12px">
     <label class="f" id="wPol">Días por año (política)<input type="number" data-k="diasPol" step="1" min="0" value="30"></label>
+    <label class="f">Sector económico del empleador<select data-k="sector"><option value="com">Comercio, servicios, industria, ingenios y agroindustria</option><option value="maq">Maquila textil y confección</option><option value="caf">Beneficios de café y recolección de caña</option><option value="agr">Agropecuario, pesca y recolección de café</option></select></label>
     <label class="f">Fracción de año<select data-k="fraccion"><option value="1">Pagar proporcional</option><option value="0">Solo años completos</option></select></label>
    </div>
   </div>
@@ -177,6 +178,7 @@ aside{position:sticky;top:80px}
     <label class="f">Días de vacación completos no pagados<input type="number" data-k="vacPend" step="1" min="0"></label>
    </div>
    <p class="note">Aguinaldo: se cuentan los días desde la fecha de corte (normalmente el 12 de diciembre del año anterior) hasta el retiro. Vacación: desde el inicio del período vacacional no pagado. Indemnización: si la empresa ya pagó indemnizaciones anuales, indique desde cuándo se computa; si queda vacío, se usa la fecha de ingreso.</p>
+   <div id="wAgC" hidden><label class="inl"><input type="checkbox" data-k="agCerrado"> El aguinaldo del ciclo que cerró el 11 de diciembre aún no se ha pagado (el patrono tiene hasta el 20 de diciembre)</label></div>
   </div>
 
   <div class="card">
@@ -274,7 +276,10 @@ aside{position:sticky;top:80px}
   <h2>Parámetros legales vigentes <small>editables; se guardan en este navegador</small></h2>
   <div class="row">
    <label class="f">Salario mínimo mensual comercio/servicios ($)<input type="number" data-p="smMes" step="0.01"></label>
-   <label class="f">Salario mínimo diario ($)<input type="number" data-p="smDia" step="0.001"></label>
+   <label class="f">SM diario comercio, servicios e industria ($)<input type="number" data-p="smCom" step="0.001"></label>
+   <label class="f">SM diario maquila textil ($)<input type="number" data-p="smMaq" step="0.001"></label>
+   <label class="f">SM diario beneficios de café y caña ($)<input type="number" data-p="smCaf" step="0.001"></label>
+   <label class="f">SM diario agropecuario y recolección de café ($)<input type="number" data-p="smAgr" step="0.001"></label>
    <label class="f">Tope despido (veces SM diario)<input type="number" data-p="topeDes" step="0.5"></label>
    <label class="f">Tope renuncia (veces SM diario)<input type="number" data-p="topeRen" step="0.5"></label>
    <label class="f">Años mínimos para renuncia<input type="number" data-p="minRen" step="1"></label>
@@ -282,14 +287,14 @@ aside{position:sticky;top:80px}
    <label class="f">ISSS laboral (%)<input type="number" data-p="isssR" step="0.01"></label>
    <label class="f">Tope base ISSS ($)<input type="number" data-p="isssT" step="0.01"></label>
    <label class="f">AFP laboral (%)<input type="number" data-p="afpR" step="0.01"></label>
-   <label class="f">Tope base AFP ($)<input type="number" data-p="afpT" step="0.01"></label>
    <label class="f">Aguinaldo exento de ISR ($)<input type="number" data-p="exAg" step="0.01"></label>
+
    <label class="f">Recargo de vacación (%)<input type="number" data-p="vacR" step="1"></label>
   </div>
   <h2 style="margin-top:18px;font-size:16px">Tabla de retención mensual de ISR <small>Decreto Ejecutivo No. 10, D.O. 30-abr-2025</small></h2>
   <div class="scroll"><table class="var"><thead><tr><th>Tramo</th><th>Desde</th><th>Hasta</th><th>% a aplicar</th><th>Sobre exceso de</th><th>Cuota fija</th></tr></thead><tbody id="tRows"></tbody></table></div>
   <div class="inl"><button class="btn ghost" id="bResetP">Restaurar valores de ley</button></div>
-  <p class="note">Salario mínimo vigente desde el 1-jun-2025 (Decreto Ejecutivo No. 12). Aguinaldo exento hasta $1,500 por disposición transitoria de 2025 y 2026; sin decreto transitorio la exención permanente es de dos salarios mínimos ($817.60). Verifique los topes de ISSS y AFP del período que liquida.</p>
+  <p class="note">Salario mínimo vigente desde el 1-jun-2025 (Decreto Ejecutivo No. 12). Aguinaldo exento hasta $1,500 por disposición transitoria de 2025 y 2026; sin decreto transitorio la exención permanente es de dos salarios mínimos ($817.60). Salarios mínimos por sector según el D.E. 12/2025. La AFP no tiene tope de cotización (Ley Integral del Sistema de Pensiones); el ISSS cotiza hasta $1,000 mensuales.</p>
  </div>
  <div class="card">
   <h2>Cómo calcula</h2>
@@ -299,7 +304,10 @@ aside{position:sticky;top:80px}
    <tr><td>Aguinaldo proporcional<small>Arts. 198 y 202 CT; Art. 9 Ley</small></td><td>Salario diario × días de aguinaldo (15 de 1 a 3 años, 19 de 3 a 10, 21 desde 10) ÷ 365 × días del período.</td></tr>
    <tr><td>Vacación proporcional<small>Arts. 177 y 187 CT; Art. 9 Ley</small></td><td>Salario diario × 15 ÷ 365 × días del período × 1.30.</td></tr>
    <tr><td>Salario variable<small>Art. 142 núm. 7 CT</small></td><td>Promedio de los seis meses anteriores; se usa como base de indemnización, aguinaldo y vacación.</td></tr>
-   <tr><td>ISSS y AFP</td><td>Sobre salario pendiente, vacaciones, horas extra, nocturnidad, comisiones y otros gravados. No sobre aguinaldo ni indemnización.</td></tr>
+   <tr><td>Tope por sector<small>D.E. 12/2025</small></td><td>El tope legal (4 o 2 salarios mínimos diarios) usa el salario mínimo del sector del empleador.</td></tr>
+   <tr><td>ISSS y AFP</td><td>Sobre salario pendiente, vacaciones, horas extra, nocturnidad, comisiones y otros gravados. No sobre aguinaldo ni indemnización. ISSS con tope de $1,000; AFP sin tope.</td></tr>
+   <tr><td>Aguinaldo del ciclo cerrado</td><td>Solo si el retiro cae entre el 12 y el 20 de diciembre y ese aguinaldo aún no se pagó. Se parte de que todo lo anterior a la liquidación ya fue cancelado.</td></tr>
+   <tr><td>Quincena 25<small>D.L. 499/2026</small></td><td>No se calcula. Se muestra una alerta en despidos desde diciembre de 2026 hasta el 25 de enero, para salarios de hasta $1,500.</td></tr>
    <tr><td>ISR<small>Art. 4 núm. 2 LISR</small></td><td>Indemnización y prestación por renuncia exentas hasta 30 días de salario real por año; el exceso y el aguinaldo sobre el monto exento se gravan. Se aplica la tabla mensual a la renta gravada menos ISSS y AFP.</td></tr>
   </tbody></table>
  </div>
@@ -310,7 +318,7 @@ aside{position:sticky;top:80px}
 
 <script>
 {
-const DEFP={smMes:408.80,smDia:13.44,topeDes:4,topeRen:2,minRen:2,dAnio:365,isssR:3,isssT:1000,afpR:7.25,afpT:7045.06,exAg:1500,vacR:30,
+const DEFP={smMes:408.80,smCom:13.44,smMaq:13.227,smCaf:10.035,smAgr:8.96,topeDes:4,topeRen:2,minRen:2,dAnio:365,isssR:3,isssT:1000,afpR:7.25,exAg:1500,vacR:30,
  tramos:[[0.01,550,0,0,0],[550.01,895.24,10,550,17.67],[895.25,2038.10,20,895.24,60],[2038.11,999999999,30,2038.10,288.57]]};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -338,9 +346,9 @@ const dWords=t=>{if(t==null)return'____';const d=new Date(t);return words(d.getU
 const digits=s=>String(s||'').split('').map(ch=>/\d/.test(ch)?U[+ch]:ch==='-'?'guion':'').filter(Boolean).join(' ');
 
 /* ---- estado ---- */
-let P=store.get('liqP')||structuredClone(DEFP);
+let P=Object.assign(structuredClone(DEFP),store.get('liqP')||{});delete P.afpT;delete P.smDia;delete P.dedFija;
 let S={dedu:[],vm:[]};
-const blank=()=>({tipo:'despido',modo:'ley',diasPol:30,fraccion:'1',tSexo:'M',eTipo:'sociedad',ciudad:'San Salvador',acta:'1',hora:'10:00',inclHE:true,rCargo:'Administrador Único Propietario',rSexo:'M',dedu:[],vm:Array.from({length:6},()=>[0,0,0,0])});
+const blank=()=>({tipo:'despido',modo:'ley',sector:'com',diasPol:30,fraccion:'1',tSexo:'M',eTipo:'sociedad',ciudad:'San Salvador',acta:'1',hora:'10:00',inclHE:true,rCargo:'Administrador Único Propietario',rSexo:'M',dedu:[],vm:Array.from({length:6},()=>[0,0,0,0])});
 
 function readForm(){
  for(const el of $$('[data-k]')){const k=el.dataset.k;
@@ -379,23 +387,35 @@ function calc(){
  R.dS=dS;R.anios=anios;R.full=full;R.dI=dI;R.aI=aI;const yrs=S.fraccion==='1'?aI:fullI;
  if(R.ok&&iS>ing)R.w.push([`Indemnización computada desde ${fShort(iS)} (${dI} días) por pagos anteriores.`,1]);
  const ley=S.modo==='ley',des=S.tipo==='despido';
+ const SEC={com:['Comercio, servicios e industria',P.smCom],maq:['Maquila textil y confección',P.smMaq],caf:['Beneficios de café y caña',P.smCaf],agr:['Agropecuario y recolección de café',P.smAgr]}[S.sector||'com']||['Comercio, servicios e industria',P.smCom];
+ const smD=SEC[1];R.sec=SEC;
  // indemnización / prestación
  let ind=0,detI='';
  if(R.ok){
-  if(des){const cap=P.topeDes*P.smDia,d=ley?Math.min(dia,cap):dia,dpa=ley?30:num(S.diasPol);
+  if(des){const cap=P.topeDes*smD,d=ley?Math.min(dia,cap):dia,dpa=ley?30:num(S.diasPol);
    ind=d*dpa*yrs;const min=d*15;if(ind<min){ind=min;detI='Mínimo legal de 15 días'}else detI=`${fn(d)}/día × ${dpa} × ${yrs.toFixed(4)} años`;
-   if(ley&&dia>cap)R.w.push([`Tope legal aplicado: salario diario ${fm(dia)} limitado a ${fm(cap)} (${P.topeDes} × SM diario).`,1]);
+   if(ley&&dia>cap)R.w.push([`Tope legal aplicado: salario diario ${fm(dia)} limitado a ${fm(cap)} (${P.topeDes} × SM diario de ${SEC[0].toLowerCase()}, ${fm(smD)}).`,1]);
    R.lbl='Indemnización por despido';
-  }else{const cap=P.topeRen*P.smDia,d=ley?Math.min(dia,cap):dia,dpa=ley?15:num(S.diasPol);
+  }else{const cap=P.topeRen*smD,d=ley?Math.min(dia,cap):dia,dpa=ley?15:num(S.diasPol);
    const elig=addYears(ing,P.minRen)<=ret+864e5;R.lbl='Prestación por renuncia voluntaria';
    if(!elig&&ley){ind=0;R.w.push([`Con ${anios.toFixed(2)} años de servicio no tiene derecho a la prestación por renuncia (mínimo ${P.minRen} años continuos, Art. 5 Ley). Sí recibe aguinaldo y vacación proporcional.`,0])}
-   else{ind=d*dpa*yrs;detI=`${fn(d)}/día × ${dpa} × ${yrs.toFixed(4)} años`;if(ley&&dia>cap)R.w.push([`Tope legal aplicado: salario diario limitado a ${fm(cap)} (${P.topeRen} × SM diario).`,1])}
+   else{ind=d*dpa*yrs;detI=`${fn(d)}/día × ${dpa} × ${yrs.toFixed(4)} años`;if(ley&&dia>cap)R.w.push([`Tope legal aplicado: salario diario limitado a ${fm(cap)} (${P.topeRen} × SM diario de ${SEC[0].toLowerCase()}, ${fm(smD)}).`,1])}
    R.w.push(['Verifique que la renuncia se presentó por escrito con el preaviso de ley (15 días; 30 días para cargos de dirección).',1]);
   }
  }
  ind=r2(ind);
  // aguinaldo
  const dAgD=full<3?15:full<10?19:21;let aS=pd(S.fAg);if(aS==null||aS<ing)aS=ing;
+ // ventana 12-20 dic: aguinaldo del ciclo cerrado legítimamente pendiente
+ const rD=R.ok?new Date(ret):null,inWin=!!rD&&rD.getUTCMonth()===11&&rD.getUTCDate()>=12&&rD.getUTCDate()<=20;R.inWin=inWin;
+ let agC=0,agCd=0,agCs=0;
+ if(inWin&&S.agCerrado){const y=rD.getUTCFullYear(),ce=Date.UTC(y,11,11);let cs=Date.UTC(y-1,11,12);if(cs<ing)cs=ing;
+  if(ce>=cs){agCd=Math.min(P.dAnio,dd(cs,ce)+1);let fy=0;while(addYears(ing,fy+1)<=ce+864e5)fy++;agCs=fy<3?15:fy<10?19:21;agC=r2(dia*agCs/P.dAnio*agCd)}
+  const ns=Date.UTC(y,11,12);if(aS<ns)aS=Math.max(ns,ing)}
+ if(inWin)R.w.push([S.agCerrado?`Se incluye el aguinaldo completo del ciclo que cerró el 11 de diciembre (${agCd} días, escala de ${agCs} días).`:'El retiro cae entre el 12 y el 20 de diciembre: si el aguinaldo del ciclo que cerró el 11 de diciembre aún no se pagó, marque la casilla en "Fechas y salario".',1]);
+ // Quincena 25: solo alerta
+ if(R.ok&&des&&sal>0&&sal<=1500){const y=rD.getUTCFullYear(),m=rD.getUTCMonth(),d=rD.getUTCDate();
+  if((m===11&&y>=2026)||(m===0&&d<=25&&y>=2027))R.w.push([`Quincena 25 (D.L. 499/2026): obligatoria en el sector privado desde 2027 para salarios de hasta $1,500. El Art. 3 conserva el derecho si el despido ocurre antes del 25 de enero; equivale al 50% del salario (${fm(r2(sal*.5))}), proporcional si al 14 de enero tiene menos de un año. No se incluye en el cálculo: verifique si corresponde y agréguela en "Otros ingresos no gravados".`,0])}
  const dAg=R.ok?Math.max(0,Math.min(P.dAnio,dd(aS,ret)+1)):0;const ag=r2(dia*dAgD/P.dAnio*dAg);
  let vS=pd(S.fVac);if(vS==null||vS<ing)vS=ing;const dV=R.ok?Math.max(0,Math.min(P.dAnio,dd(vS,ret)+1)):0;
  if(R.ok&&!S.fAg)R.w.push(['Falta la fecha de corte del aguinaldo: se cuenta desde el ingreso, con máximo 365 días.',0]);
@@ -405,6 +425,7 @@ function calc(){
  const com=r2(num(S.comPend)),og=r2(num(S.otrG)),ong=r2(num(S.otrNG));
  R.ing=[
   [R.lbl,ind,detI||'—',R.ok?dI+' días':'' ,'ind'],
+  ['Aguinaldo ciclo cerrado',agC,`${agCs} días de aguinaldo ÷ ${P.dAnio} × ${agCd} días`,agCd+' días'],
   ['Aguinaldo proporcional',ag,`${dAgD} días de aguinaldo ÷ ${P.dAnio} × ${dAg} días`,dAg+' días'],
   ['Vacación proporcional',vac,`15 días + ${P.vacR}% ÷ ${P.dAnio} × ${dV} días`,dV+' días'],
   ['Vacación pendiente',vacP,`${num(S.vacPend)} días + ${P.vacR}%`,num(S.vacPend)+' días'],
@@ -415,13 +436,13 @@ function calc(){
   ['Comisiones pendientes',com,'',''],['Otros ingresos gravados',og,'',''],['Otros ingresos no gravados',ong,'','']];
  const tIng=r2(R.ing.reduce((a,r)=>a+r[1],0));
  const cot=r2(vac+vacP+salP+hed+hen+noc+com+og);
- const isss=r2(Math.min(cot,P.isssT)*P.isssR/100),afp=r2(Math.min(cot,P.afpT)*P.afpR/100);
- const exInd=r2(dia*30*aI);const indG=r2(Math.max(0,ind-exInd)),agG=r2(Math.max(0,ag-P.exAg));
+ const isss=r2(Math.min(cot,P.isssT)*P.isssR/100),afp=r2(cot*P.afpR/100);
+ const exInd=r2(dia*30*aI);const indG=r2(Math.max(0,ind-exInd)),agG=r2(Math.max(0,ag+agC-P.exAg));
  const gr=r2(cot-isss-afp+indG+agG);R.gr=gr;R.cot=cot;R.indG=indG;R.agG=agG;
  const isr=S.isrManual?r2(num(S.isrMan)):isrCalc(gr);
  if(indG>0)R.w.push([`La indemnización excede 30 días de salario por año; ${fm(indG)} quedan gravados con ISR.`,1]);
  if(agG>0)R.w.push([`El aguinaldo excede el monto exento; ${fm(agG)} quedan gravados.`,1]);
- R.ded=[['ISSS laboral',isss,`${P.isssR}% sobre ${fm(Math.min(cot,P.isssT))}`],['AFP laboral',afp,`${P.afpR}% sobre ${fm(Math.min(cot,P.afpT))}`],['Impuesto sobre la renta',isr,S.isrManual?'Ingresado manualmente':`Tabla mensual sobre ${fm(gr)}`]]
+ R.ded=[['ISSS laboral',isss,`${P.isssR}% sobre ${fm(Math.min(cot,P.isssT))}`],['AFP laboral',afp,`${P.afpR}% sobre ${fm(cot)}`],['Impuesto sobre la renta',isr,S.isrManual?'Ingresado manualmente':`Tabla mensual sobre ${fm(gr)}`]]
   .concat((S.dedu||[]).filter(d=>d.m||d.d).map(d=>[d.d||'Otro descuento',r2(d.m),'']));
  const tDed=r2(R.ded.reduce((a,r)=>a+r[1],0));R.tIng=tIng;R.tDed=tDed;R.net=r2(tIng-tDed);
  R.dAgD=dAgD;R.ind=ind;return R;
@@ -431,13 +452,13 @@ function calc(){
 let R;
 function render(){
  readForm();R=calc();const des=S.tipo==='despido',ley=S.modo==='ley';
- $('#lblLey').textContent=des?`Salario base con tope de ${P.topeDes} salarios mínimos diarios (${fm(P.topeDes*P.smDia*30)}/mes)`:`Salario base con tope de ${P.topeRen} salarios mínimos diarios (${fm(P.topeRen*P.smDia*30)}/mes)`;
- $('#wPol').hidden=ley;$('#varBox').hidden=!S.variable;$('#wIsr').hidden=!S.isrManual;
+ $('#lblLey').textContent=des?`Salario base con tope de ${P.topeDes} salarios mínimos diarios del sector (${fm(P.topeDes*R.sec[1]*30)}/mes)`:`Salario base con tope de ${P.topeRen} salarios mínimos diarios del sector (${fm(P.topeRen*R.sec[1]*30)}/mes)`;
+ $('#wPol').hidden=ley;$('#wAgC').hidden=!R.inWin;$('#varBox').hidden=!S.variable;$('#wIsr').hidden=!S.isrManual;
  const soc=S.eTipo==='sociedad';$('#wAbr').hidden=!soc;$('#lRaz').firstChild.textContent=soc?'Razón social':'Nombre del patrono';
  $('#repBox').hidden=!soc;
  $$('#varRows tr').forEach((tr,i)=>tr.lastElementChild.textContent=fn(R.tots[i]||0));$('#varAvg').textContent=fn(R.avg);
  $('#oTot').textContent=fm(R.net);$('#mTot').textContent=fm(R.net);$('#oWords').textContent=money(R.net);
- $('#oTags').innerHTML=[des?'Despido':'Retiro voluntario',ley?'Según ley':'Política de empresa',R.ok?`${R.anios.toFixed(2)} años de servicio`:null,S.variable&&R.avg>0?'Base promedio 6 meses':null].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+ $('#oTags').innerHTML=[des?'Despido':'Retiro voluntario',ley?'Según ley':'Política de empresa',ley&&S.sector&&S.sector!=='com'?R.sec[0]:null,R.ok?`${R.anios.toFixed(2)} años de servicio`:null,S.variable&&R.avg>0?'Base promedio 6 meses':null].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
  $('#oWarn').innerHTML=R.w.map(([t,k])=>`<div class="warn${k?' ok':''}">${esc(t)}</div>`).join('');
  const rows=(a,cls)=>a.filter(r=>r[1]||r[4]==='ind').map(r=>`<tr><td>${esc(r[0])}<small>${esc(r[2]||'')}</small></td><td class="n ${cls}">${fm(r[1])}</td></tr>`).join('');
  $('#oBrk').innerHTML=`<tr class="h"><td>Base de cálculo</td><td></td></tr><tr><td>Salario base mensual<small>${S.variable&&R.avg>0?'Promedio últimos 6 meses':'Salario actual'} · diario ${fm(R.dia)}</small></td><td class="n">${fm(R.base)}</td></tr>
